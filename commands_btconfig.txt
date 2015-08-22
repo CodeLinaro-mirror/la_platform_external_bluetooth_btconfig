@@ -1,3 +1,23 @@
+Command complete event
+[0]: 04 
+[1]: 0E 
+[2]: Following parameter length 
+[3]: Number of HCI comand. Usually [01]
+[4]: OCF 
+[5]: OGF 
+[6]: Return status. [00] means successfully executed
+
+Master blaster mode
+[0] mb
+[1] cmd
+[2] power = 3
+[3] freq = 3
+[4] packet = DM1
+[5] {Tx|Rx}
+[6]
+
+btconfig /dev/ttyHS0 mb cmd 3 3 DM1 TX
+
 General format
 For ROME over UART: #btconfig <command , parameters >
 FOR smd based devices: #btconfig /dev/smd3 <command , parameters >

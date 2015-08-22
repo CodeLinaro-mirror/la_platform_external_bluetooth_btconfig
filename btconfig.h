@@ -29,8 +29,14 @@
 
 #ifndef _BTCONFIG_H_
 #define _BTCONFIG_H_
-#define VERSION		"2.10"
-#define FW_PATH "/etc/firmware/ar3k/"
+#define VERSION		"2.14"
+//#define DUMP_DEBUG 1
+//#define DEBUG 1 // @@ boyi @@
+#ifdef ANDROID
+#define FW_PATH_AR "/etc/firmware/ar3k/"
+#else
+#define FW_PATH_AR "/lib/firmware/ar3k/"
+#endif
 #define BDADDR_FILE "ar3kbdaddr.pst"
 #define PS_ASIC_FILE                    "PS_ASIC.pst"
 #define PS_FPGA_FILE                    "PS_FPGA.pst"
@@ -153,30 +159,108 @@
 #define PS_EVENT_LEN 100
 #define HCI_EV_SUCCESS        0x00
 
-
-
-
-
 #define BT_PORT 2398
 
+/* For ROME QCA61x4 chipset */
+#define EVT_VENDOR			(0xFF)
+#define EVT_CMD_COMPLETE		(0x0E)
+#define HCI_COMMAND_PKT			(0x01)
+#define HCI_MAX_EVENT_SIZE		(260)
 
+#define MAX_SIZE_PER_TLV_SEGMENT	(243)
+#define EDL_PATCH_CMD_LEN		(1)
+
+#define EDL_PATCH_VER_REQ_CMD		(0x19)
+#define EDL_PATCH_TLV_REQ_CMD		(0x1E)
+
+#define EDL_CMD_REQ_RES_EVT		(0x00)
+#define EDL_PATCH_VER_RES_EVT		(0x19)
+#define EDL_APP_VER_RES_EVT		(0x02)
+#define EDL_TVL_DNLD_RES_EVT		(0x04)
+#define EDL_CMD_EXE_STATUS_EVT		(0x00)
+#define EDL_SET_BAUDRATE_RSP_EVT	(0x92)
+#define EDL_NVM_ACCESS_CODE_EVT		(0x0B)
+
+#define HCI_PATCH_CMD_OCF		(0)
+
+#define FW_PATH_ROME 			"/lib/firmware/qca"
+#define FLOW_CTL			(0x0001)
+#define BAUDRATE_CHANGE_SUCCESS		(0x01)
+#define CC_MIN_SIZE 			(0x7)
+#define HCI_CMD_SUCCESS			(0x0)
+
+enum qca_bardrate_type {
+	QCA_BAUDRATE_115200 	= 0,
+	QCA_BAUDRATE_57600,
+	QCA_BAUDRATE_38400,
+	QCA_BAUDRATE_19200,
+	QCA_BAUDRATE_9600,
+	QCA_BAUDRATE_230400,
+	QCA_BAUDRATE_250000,
+	QCA_BAUDRATE_460800,
+	QCA_BAUDRATE_500000,
+	QCA_BAUDRATE_720000,
+	QCA_BAUDRATE_921600,
+	QCA_BAUDRATE_1000000,
+	QCA_BAUDRATE_1250000,
+	QCA_BAUDRATE_2000000,
+	QCA_BAUDRATE_3000000,
+	QCA_BAUDRATE_4000000,
+	QCA_BAUDRATE_1600000,
+	QCA_BAUDRATE_3200000,
+	QCA_BAUDRATE_3500000,
+	QCA_BAUDRATE_AUTO 	= 0xFE,
+	QCA_BAUDRATE_RESERVED
+};
+
+enum qca_tlv_type {
+	TLV_TYPE_PATCH = 1,
+	TLV_TYPE_NVM
+};
+
+struct patch_data {
+	int8_t type;
+	int64_t len;
+	uint8_t *data;
+};
+#if 0
+size_t
+strlcpy(char *dst, const char *src, size_t size)
+{
+	const char *s = src;
+	size_t n = size;
+
+	if (n && --n)
+		do {
+			if (!(*dst++ = *src++))
+				break;
+		} while (--n);
+
+	if (!n) {
+		if (size)
+			*dst = '\0';
+		while (*src++);
+	}
+	return src - s - 1;
+}
+#endif //this function is already present in string.h.
 typedef struct tPsTagEntry
 {
-   int   TagId;
-   UCHAR   TagLen;
-   UCHAR    TagData[RAMPS_MAX_PS_DATA_PER_TAG];
+	int   TagId;
+	UCHAR   TagLen;
+	UCHAR    TagData[RAMPS_MAX_PS_DATA_PER_TAG];
 } tPsTagEntry, *tpPsTagEntry;
 
 typedef struct tRamPatch
 {
-   int   Len;
-   UCHAR    Data[PATCH_MAX_LEN];
+	int   Len;
+	UCHAR    Data[PATCH_MAX_LEN];
 } tRamPatch, *ptRamPatch;
 
 typedef struct tRamDynMemOverride
 {
-   int   Len;
-   UCHAR    Data[DYN_MEM_MAX_LEN];
+	int   Len;
+	UCHAR    Data[DYN_MEM_MAX_LEN];
 } tRamDynMemOverride, *ptRamDynMemOverride;
 
 tPsTagEntry PsTagEntry[RAMPS_MAX_PS_TAGS_PER_FILE];
@@ -190,19 +274,19 @@ enum MB_FILEFORMAT {
 };
 enum RamPsSection
 {
-   RAM_PS_SECTION,
-   RAM_PATCH_SECTION,
-   RAM_DYN_MEM_SECTION
+	RAM_PS_SECTION,
+	RAM_PATCH_SECTION,
+	RAM_DYN_MEM_SECTION
 };
 
 enum eType {
-   eHex,
-   edecimal,
+	eHex,
+	edecimal,
 };
 
 struct ST_PS_DATA_FORMAT {
-   enum eType   eDataType;
-   BOOL    bIsArray;
+	enum eType   eDataType;
+	BOOL    bIsArray;
 };
 #define CONV_DEC_DIGIT_TO_VALUE(c) ((c) - '0')
 #define IS_HEX(c)   (IS_BETWEEN((c), '0', '9') || IS_BETWEEN((c), 'a', 'f') || IS_BETWEEN((c), 'A', 'F'))
@@ -228,19 +312,19 @@ struct ST_READ_STATUS {
 //Audio stat
 
 typedef struct tAudio_Stat {
-    UINT16      RxSilenceInsert;
-    UINT16      RxAirPktDump;
-    UINT16      RxCmplt;
-    UINT16      TxCmplt;
-    UINT16      MaxPLCGenInterval;
-    UINT16      RxAirPktStatusGood;
-    UINT16      RxAirPktStatusError;
-    UINT16      RxAirPktStatusLost;
-    UINT16      RxAirPktStatusPartial;
-    SINT16      SampleMin;
-    SINT16      SampleMax;
-    UINT16      SampleCounter;
-    UINT16      SampleStatEnable;
+	UINT16      RxSilenceInsert;
+	UINT16      RxAirPktDump;
+	UINT16      RxCmplt;
+	UINT16      TxCmplt;
+	UINT16      MaxPLCGenInterval;
+	UINT16      RxAirPktStatusGood;
+	UINT16      RxAirPktStatusError;
+	UINT16      RxAirPktStatusLost;
+	UINT16      RxAirPktStatusPartial;
+	SINT16      SampleMin;
+	SINT16      SampleMax;
+	UINT16      SampleCounter;
+	UINT16      SampleStatEnable;
 } tAudioStat;
 
 //DMA stats
@@ -353,3 +437,4 @@ typedef struct {
 #define HCI_OPCODE_PACK(ogf, ocf) (UINT16)((ocf & 0x03ff)|(ogf << 10))
 
 #endif
+
