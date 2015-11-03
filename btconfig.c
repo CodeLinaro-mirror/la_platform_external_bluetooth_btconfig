@@ -498,7 +498,8 @@ int read_event_modified(int fd, unsigned char* buf, int to)
 	int r,size;
 	int count = 0;
 
-	if((!strcasecmp(soc_type, "rome"))||(!strcasecmp(soc_type, "300x"))){ 
+	UNUSED(to);
+	if((!strcasecmp(soc_type, "rome"))||(!strcasecmp(soc_type, "300x"))){
 		/* The first byte identifies the packet type. For HCI event packets, it
 		 * should be 0x04, so we read until we get to the 0x04. */
 		r = read(fd, buf, 1);
@@ -577,6 +578,7 @@ int read_incoming_events(int fd, unsigned char* buf, int to){
 	int r,size;
 	int count = 0;
 
+	UNUSED(to);
 	do{
 		if((!strcasecmp(soc_type, "rome")) || (!strcasecmp(soc_type, "300x"))){
 			// for rome/ar3002/qca3003-uart, the 1st byte are packet type, should always be 4
@@ -986,6 +988,7 @@ static void cmd_reset(int uart_fd, int argc, char **argv){
 	int Length = 0;
 	UCHAR buf[MAX_EVENT_SIZE];
 
+	if(argv) UNUSED(argv);
 	if(argc > 1) {
 		printf("\n%s\n",reset_help);
 		return;
@@ -1013,6 +1016,7 @@ static void cmd_rba(int uart_fd, int argc, char **argv){
 	UCHAR buf[MAX_EVENT_SIZE];
 	int iRet;
 
+	if(argv) UNUSED(argv);
 	if(argc > 1){
 		printf("\n%s\n",rba_help);
 		return;
@@ -1046,6 +1050,7 @@ static const char *dtx_help =
 static void cmd_dtx(int uart_fd, int argc, char **argv){
 	UCHAR buf[MAX_EVENT_SIZE];
 
+	if(argv) UNUSED(argv);
 	if(argc > 1){
 		printf("\n%s\n",dtx_help);
 		return;
@@ -1153,6 +1158,7 @@ static const char *edutm_help =
 "\n edutm\n";
 
 static void cmd_edutm(int uart_fd, int argc, char **argv){
+	if(argv) UNUSED(argv);
         if(argc > 1){
 	        printf("\n%s\n",edutm_help);
                 return;
@@ -1236,6 +1242,7 @@ static int ReadMemoryBlock(int uart_fd, int StartAddress, UCHAR *pBufToWrite, in
 static int WriteMemorySmallBlock(int uart_fd, int StartAddress,UCHAR *pBufToWrite, int Length ){
 	UCHAR *pData;
 
+	if(pBufToWrite) UNUSED(pBufToWrite);
 	printf("\nStart Address:%x Length:%x  %x\n",StartAddress,Length,MEM_BLK_DATA_MAX);
 	/*if(Length <= MEM_BLK_DATA_MAX)
 	  return FALSE; */
@@ -1453,7 +1460,7 @@ static void cmd_cwrx(int uart_fd, int argc, char **argv){
 	}
 
 	channel = atoi(argv[1]);
-	if(channel > 78 || channel < 0){
+	if(channel > 78 ){
 		printf("\nPlease enter channel 0-78!\n");
 		return;
 	}
@@ -1732,7 +1739,7 @@ static void cmd_mb(int uart_fd, int argc, char **argv){
 		MasterBlaster.testCtrl.Power = atoi(argv[2]);
 		MasterBlaster.testCtrl.RxFreq = atoi(argv[3]);
 		MasterBlaster.testCtrl.TxFreq = atoi(argv[3]);
-		for (i = 0; i < sizeof(PacketTypeOption)/sizeof(tMasterBlasterOption); ++i)
+		for (i = 0; i < (int)(sizeof(PacketTypeOption)/sizeof(tMasterBlasterOption)); ++i)
 		{
 			printf("%s %s\n",argv[4],PacketTypeOption[i].Name);
 			if (!strcmp(argv[4],PacketTypeOption[i].Name)) {
@@ -1994,7 +2001,7 @@ static void cmd_mb(int uart_fd, int argc, char **argv){
 						continue;
 					}
 					if (bytesRead < (buf[3] | (buf[4] << 8)) &&
-					    bytesRead < sizeof(buf)) {
+					    bytesRead < (int)sizeof(buf)) {
 						printf("read %d bytes, reading more\n", bytesRead);
 						continue;
 					} else {
@@ -2219,6 +2226,7 @@ static const char *psr_help =
 
 static void cmd_psr(int uart_fd, int argc, char **argv){
 	UCHAR buf[MAX_EVENT_SIZE];
+	if(argv) UNUSED(argv);
 	if(argc > 1){
 		printf("\n%s\n",psr_help);
 		return;
@@ -2903,6 +2911,7 @@ static int SU_GetId(int uart_fd, char *pStr, tSU_RevInfo *pRetRevInfo)
 	RevInfo.RadioFormat = 0xffff;
 	RevInfo.SysCfgFormat = 0xffff;
 
+	if(pStr) UNUSED(pStr);
 	memset(buf, 0, MAX_EVENT_SIZE);
 
 	writeHciCommand(uart_fd, HCI_VENDOR_CMD_OGF, OCF_READ_VERSION, 0, buf);
@@ -2991,7 +3000,7 @@ static void cmd_otp(int uart_fd, int argc, char **argv)
 	} else if (!strcmp(argv[1], "ledo")) {
 		int opendrain;
 		tSU_RevInfo RevInfo;
-
+		memset((void*)&RevInfo, 0, sizeof(tSU_RevInfo));
 		if (SU_GetId(uart_fd, NULL, &RevInfo))
 			return;
 
@@ -3026,7 +3035,7 @@ static void cmd_otp(int uart_fd, int argc, char **argv)
 			scanf("%d", &cin_value);
 		} else
 			cin_value = GetUInt(&argv[2], 0);
-		if (cin_value < 0 || cin_value > 128) {
+		if (cin_value > 128) {
 			printf("Invalid cin_value = %d\n", cin_value);
 			return;
 		}
@@ -3035,7 +3044,7 @@ static void cmd_otp(int uart_fd, int argc, char **argv)
 			scanf("%d", &cout_value);
 		} else
 			cout_value = GetUInt(&argv[3], 0);
-		if (cout_value < 0 || cout_value > 128) {
+		if (cout_value > 128) {
 			printf("Invalid cout_value = %d\n", cout_value);
 			return;
 		}
@@ -3307,15 +3316,15 @@ static void cmd_lert(int uart_fd, int argc, char **argv)
 static BOOL SU_LERxTest(int uart_fd, UCHAR channel)
 {
 	UCHAR buf[MAX_EVENT_SIZE];
-
-	if (channel < MB_MIN_FREQUENCY_LE || channel > MB_MAX_FREQUENCY_LE) {
-		printf("Invalid rx channel. It should be in the range of %d to %d\n",
+	int channel_val = channel;
+	if (channel_val < MB_MIN_FREQUENCY_LE || channel_val > MB_MAX_FREQUENCY_LE) {
+		printf("Invalid rx channel_val. It should be in the range of %d to %d\n",
 				MB_MIN_FREQUENCY_LE, MB_MAX_FREQUENCY_LE);
 		return FALSE;
 	}
 
 	memset(buf, 0, MAX_EVENT_SIZE);
-	buf[0] = channel;			/* rx_channel */
+	buf[0] = channel_val;			/* rx_channel */
 	// OGF_LE_CTL 0x08
 	// OCF_LE_RECEIVER_TEST	0x001D
 	writeHciCommand(uart_fd, 0x08, 0x001D, 1, buf);
@@ -3352,13 +3361,15 @@ static BOOL SU_LETxTest(int uart_fd, UCHAR channel, UCHAR length, UCHAR payload)
 {
 	UCHAR buf[MAX_EVENT_SIZE];
 
-	if (channel < MB_MIN_FREQUENCY_LE || channel > MB_MAX_FREQUENCY_LE) {
+	int channel_val = channel;
+	int length_val = length;
+	if (channel_val < MB_MIN_FREQUENCY_LE || channel_val > MB_MAX_FREQUENCY_LE) {
 		printf("Invalid tx channel. It should be in the range of %d to %d\n",
 				MB_MIN_FREQUENCY_LE, MB_MAX_FREQUENCY_LE);
 		return FALSE;
 	}
-	if (length < MB_MIN_DATALEN_LE || length > MB_MAX_DATALEN_LE) {
-		printf("Invalid data length. It should be in the range of %d to %d\n",
+	if (length_val < MB_MIN_DATALEN_LE || length_val > MB_MAX_DATALEN_LE) {
+		printf("Invalid data length_val. It should be in the range of %d to %d\n",
 				MB_MIN_DATALEN_LE, MB_MAX_DATALEN_LE);
 		return FALSE;
 	}
@@ -3368,8 +3379,8 @@ static BOOL SU_LETxTest(int uart_fd, UCHAR channel, UCHAR length, UCHAR payload)
 	}
 
 	memset(buf, 0, MAX_EVENT_SIZE);
-	buf[0] = channel;			/* tx_channel */
-	buf[1] = length;			/* length of test data */
+	buf[0] = channel_val;			/* tx_channel */
+	buf[1] = length_val;			/* length of test data */
 	buf[2] = payload;			/* packet payload */
 	// OGF_LE_CTL 0x08
 	// OCF_LE_TRANSMITTER_TEST 0x001E
@@ -3386,6 +3397,8 @@ static void cmd_lete(int uart_fd, int argc, char **argv)
 {
 	UCHAR buf[MAX_EVENT_SIZE];
 
+	UNUSED(argc);
+	if(argv) UNUSED(argv);
 	memset(buf, 0, MAX_EVENT_SIZE);
 	// OGF_LE_CTL 0x08
 	// OCF_LE_TEST_END 0x001F
@@ -3490,6 +3503,9 @@ static void CalculateTput(int uart_fd, UINT16 hci_handle, char *filename, double
 
 static void cmd_tputs(int uart_fd, int argc, char **argv)
 {
+	if(argv) UNUSED(argv);
+	UNUSED(argc);
+	UNUSED(uart_fd);
 
 #if 0
 	int j, iRet, loop = 1, tx_test_size = 1;
@@ -3662,6 +3678,8 @@ static void cmd_tputr(int uart_fd, int argc, char **argv)
 	UCHAR buf[MAX_EVENT_SIZE];
 	struct sigaction sa;
 
+	UNUSED(argc);
+	if(argv) UNUSED(argv);
 	CtrlCBreak = FALSE;
 	memset(&sa, 0, sizeof(sa));
 	sa.sa_handler = sig_term;
@@ -4061,7 +4079,7 @@ static const char *hciinqcnl_help =
 
 static void cmd_hciinqcnl(int uart_fd, int argc, char **argv){
 	UCHAR buf[MAX_EVENT_SIZE];
-
+	if(argv) UNUSED(argv);
 	if(argc > 1){
 		printf("\n%s\n",hciinqcnl_help);
 		return;
@@ -4339,6 +4357,7 @@ static void cmd_hciinvcmd1(int uart_fd, int argc, char **argv){
 /* EOF SMD cmds */
 static void sig_term(int sig)
 {
+	UNUSED(sig);
 	if (CtrlCBreak) return;
 	CtrlCBreak = TRUE;
 }
@@ -4502,7 +4521,7 @@ static int read_ps_event(uint8_t *event, uint16_t ocf)
 	hci_event_hdr *eh;
 	uint16_t opcode = htobs(HCI_OPCODE_PACK(HCI_VENDOR_CMD_OGF, ocf));
 
-	eh = (void *)event + 1;
+	eh = (hci_event_hdr*) (event + 1);
 	event += HCI_EVENT_HEADER_SIZE;
 
 	// EVT_CMD_COMPLETE 0x0E
@@ -4857,7 +4876,7 @@ static int set_patch_ram(int dev, char *patch_loc, int len)
 	char loc_byte[3];
 	uint8_t *event = NULL;
 	uint8_t *loc_ptr = &cmd[7];
-
+	UNUSED(len);
 	if (!patch_loc)
 		return -1;
 
@@ -5535,6 +5554,7 @@ static int qca_vs_read_event(uint8_t *rsp, int size)
 		return -EIO;
 	}
 
+	UNUSED(size);
 	printf("Parameter Length: 0x%x\n", rsp[2]);
 	printf("Command Response: 0x%x\n", rsp[3]);
 	printf("Response Type: 0x%x\n", rsp[4]);
@@ -6116,6 +6136,7 @@ int ath3k_init(int fd, int flags, int speed, int init_speed, char *bdaddr,
 	unsigned char *ptr = cmd + 1;
 	hci_command_hdr *ch = (void *)ptr;
 
+	UNUSED(flags);
 	cmd[0] = 0x01; //HCI_COMMAND_PKT;
 
 	/* set both controller and host baud rate to maximum possible value */
@@ -6644,6 +6665,7 @@ int SetMasterBlasterTxFreq (tBRM_Control_packet *MasterBlaster, tMasterBlasterOp
 	int MaxFreq = LEMode ? MB_MAX_FREQUENCY_LE : MB_MAX_FREQUENCY;
 	int MinFreq = LEMode ? MB_MIN_FREQUENCY_LE : MB_MIN_FREQUENCY;
 
+	UNUSED(Option);
 	while (--LoopCount > 0)
 	{
 		printf ("\n   Enter Tx frequency (%d..%d): ", MinFreq, MaxFreq);
@@ -6672,6 +6694,7 @@ int SetMasterBlasterRxFreq (tBRM_Control_packet *MasterBlaster, tMasterBlasterOp
 	int MaxFreq = LEMode ? MB_MAX_FREQUENCY_LE : MB_MAX_FREQUENCY;
 	int MinFreq = LEMode ? MB_MIN_FREQUENCY_LE : MB_MIN_FREQUENCY;
 
+	UNUSED(Option);
 	while (--LoopCount > 0)
 	{
 		printf ("\n   Enter Rx frequency (%d..%d): ", MinFreq, MaxFreq);
@@ -6719,6 +6742,7 @@ int SetMasterBlasterDataLen (tBRM_Control_packet *MasterBlaster, tMasterBlasterO
 	int MaxLen = LEMode ? MB_MAX_DATALEN_LE : MB_MAX_DATALEN;
 	int MinLen = LEMode ? MB_MIN_DATALEN_LE : MB_MIN_DATALEN;
 
+	UNUSED(Option);
 	while (--LoopCount > 0)
 	{
 		printf ("\n   Enter data length (%d..%d): ", MinLen, MaxLen);
@@ -6771,7 +6795,7 @@ int SetMasterBlasterBdAddr (tBRM_Control_packet *MasterBlaster, tMasterBlasterOp
 {
 	char Buffer[20];
 	bdaddr_t bdaddr;
-
+	UNUSED(Option);
 	printf ("\n Enter BdAddr: ");
 	//   gets(Buffer);
 	scanf("%s",Buffer);
