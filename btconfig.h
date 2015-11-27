@@ -47,7 +47,7 @@
 #define PS_RAM_SIZE 2048
 #define TRUE	1
 #define FALSE	0
-#define LINE_SIZE_MAX						3000
+#define LINE_SIZE_MAX		3000
 #define PS_RESET		2
 
 #define PS_WRITE		1
@@ -62,6 +62,11 @@
 #define HCI_VENDOR_CMD_OGF    0x3F
 #define HCI_PS_CMD_OCF        0x0B
 #define HCI_CHG_BAUD_CMD_OCF  0x0C
+#define HCI_CMD_OGF_HOST_CTL  0x03
+#define HCI_CMD_OGF_INFO_PARAM 0x04
+
+#define HCI_CMD_OCF_RESET     0x0003
+#define HCI_CMD_OCF_READ_BD_ADDR  0x0009
 
 #define WRITE_BDADDR_CMD_LEN 14
 #define WRITE_BAUD_CMD_LEN   6
@@ -100,7 +105,7 @@
 #define PATCH_MAX_LEN                     20000
 #define DYN_MEM_MAX_LEN                   40
 #define SKIP_BLANKS(str) while (*str == ' ') str++
-#define MAX_RADIO_CFG_TABLE_SIZE			1000
+#define MAX_RADIO_CFG_TABLE_SIZE	1000
 #define MAX_BYTE_LENGTH    244
 #define DEBUG_EVENT_TYPE_PS		0x02
 #define DEBUG_EVENT_TYPE_MEMBLK		0x03
@@ -223,7 +228,7 @@ struct patch_data {
 	int64_t len;
 	uint8_t *data;
 };
-#if 0
+#ifndef ANDROID
 size_t
 strlcpy(char *dst, const char *src, size_t size)
 {
@@ -243,7 +248,7 @@ strlcpy(char *dst, const char *src, size_t size)
 	}
 	return src - s - 1;
 }
-#endif //this function is already present in string.h.
+#endif //strlcpy is present on the string.h on android but not on the x86. hence use this instead.
 typedef struct tPsTagEntry
 {
 	int   TagId;
