@@ -10,9 +10,9 @@ LOCAL_C_INCLUDES := $(BDROID_DIR)/hci/include
 LOCAL_SRC_FILES:= \
               btconfig.c
 
-LOCAL_MODULE_PATH := $(TARGET_OUT_OPTIONAL_EXECUTABLES)
+LOCAL_MULTILIB := 32
 LOCAL_MODULE_TAGS := debug optional
-LOCAL_MODULE:=btconfig
+LOCAL_MODULE :=btconfig
 
 LOCAL_SHARED_LIBRARIES += libcutils   \
                           libutils    \
